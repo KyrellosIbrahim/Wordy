@@ -33,12 +33,11 @@ public class CreateWordActivity extends AppCompatActivity {
     }
 
     private void addWord() {
-        // Reset label color before validation
+        // reset label color before validation
         wordLabel.setTextColor(Color.BLACK);
 
         String word = wordInput.getText().toString().trim();
 
-        // Validation will be done in FirebaseManager
         firebaseManager.addWord(word, new FirebaseManager.OnWordAddedListener() {
             @Override
             public void onSuccess() {
@@ -46,13 +45,13 @@ public class CreateWordActivity extends AppCompatActivity {
                         "Word successfully added to database!",
                         Toast.LENGTH_SHORT).show();
                 wordInput.setText("");
-                wordLabel.setTextColor(Color.BLACK); // Ensure it's back to normal
+                wordLabel.setTextColor(Color.BLACK);
             }
 
             @Override
             public void onError(String error) {
-                // Change label color to purple on error
-                wordLabel.setTextColor(Color.parseColor("#800080")); // Purple
+                // change label color to purple on error
+                wordLabel.setTextColor(Color.parseColor("#800080"));
                 Toast.makeText(CreateWordActivity.this,
                         "Error: " + error,
                         Toast.LENGTH_LONG).show();

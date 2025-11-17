@@ -2,10 +2,12 @@ package com.example.wordy;
 
 import android.content.Intent;
 import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
-import android.view.View;
+import android.view.Gravity;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -14,7 +16,8 @@ import androidx.appcompat.app.AppCompatActivity;
 import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
-    private EditText[] guessInputs;
+    private LinearLayout[] guessRows;
+    private EditText guessInput;
     private Button addWordButton, submitButton, restartButton, clearButton;
     private TextView statusText;
     private FirebaseManager firebaseManager;
@@ -33,14 +36,23 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void initializeViews() {
-        guessInputs = new EditText[6];
-        guessInputs[0] = findViewById(R.id.guessRow1);
-        guessInputs[1] = findViewById(R.id.guessRow2);
-        guessInputs[2] = findViewById(R.id.guessRow3);
-        guessInputs[3] = findViewById(R.id.guessRow4);
-        guessInputs[4] = findViewById(R.id.guessRow5);
-        guessInputs[5] = findViewById(R.id.guessRow6);
+        guessRows = new LinearLayout[6];
+        guessRows[0] = findViewById(R.id.guessRow1);
+        guessRows[1] = findViewById(R.id.guessRow2);
+        guessRows[2] = findViewById(R.id.guessRow3);
+        guessRows[3] = findViewById(R.id.guessRow4);
+        guessRows[4] = findViewById(R.id.guessRow5);
+        guessRows[5] = findViewById(R.id.guessRow6);
 
+        // initialize each row with 5 letter boxes
+        for (LinearLayout row : guessRows) {
+            for (int i = 0; i < 5; i++) {
+                TextView letterBox = createLetterBox();
+                row.addView(letterBox);
+            }
+        }
+
+        guessInput = findViewById(R.id.guessInput);
         addWordButton = findViewById(R.id.addWordButton);
         submitButton = findViewById(R.id.submitButton);
         restartButton = findViewById(R.id.restartButton);
@@ -57,12 +69,37 @@ public class MainActivity extends AppCompatActivity {
         clearButton.setOnClickListener(v -> clearCurrentGame());
     }
 
+    private TextView createLetterBox() {
+        TextView letterBox = new TextView(this);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                dpToPx(60), dpToPx(60)
+        );
+        params.setMargins(dpToPx(2), dpToPx(2), dpToPx(2), dpToPx(2));
+        letterBox.setLayoutParams(params);
+        letterBox.setGravity(Gravity.CENTER);
+        letterBox.setTextSize(24);
+        letterBox.setTextColor(Color.BLACK);
+        letterBox.setBackgroundColor(Color.WHITE);
+
+        GradientDrawable border = new GradientDrawable();
+        border.setColor(Color.WHITE);
+        border.setStroke(dpToPx(2), Color.LTGRAY);
+        letterBox.setBackground(border);
+
+        return letterBox;
+    }
+
+    private int dpToPx(int dp) {
+        float density = getResources().getDisplayMetrics().density;
+        return Math.round(dp * density);
+    }
+
     private void loadWordsAndStartGame() {
         firebaseManager.loadWords(new FirebaseManager.OnWordsLoadedListener() {
             @Override
             public void onWordsLoaded(List<Word> words) {
                 if (words.isEmpty()) {
-                    statusText.setText("No words available. Please add words first.");
+                    statusText.setText(R.string.no_words_available_please_add_words_first);
                     submitButton.setEnabled(false);
                 } else {
                     startNewGame();
@@ -79,10 +116,11 @@ public class MainActivity extends AppCompatActivity {
     private void startNewGame() {
         targetWord = firebaseManager.getRandomWord();
         if (targetWord == null) {
-            statusText.setText("No words available!");
+            statusText.setText(R.string.no_words_available);
             return;
         }
-        statusText.setText("Guess the 5-letter word!");
+        statusText.setText(R.string.guess_the_5_letter_word);
+        statusText.setTextColor(Color.BLACK);
         submitButton.setEnabled(true);
     }
 
@@ -97,7 +135,7 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
 
-        String guess = guessInputs[currentRow].getText().toString().trim().toLowerCase();
+        String guess = guessInput.getText().toString().trim().toLowerCase();
 
         if (guess.length() != 5) {
             Toast.makeText(this, "Please enter exactly 5 letters", Toast.LENGTH_SHORT).show();
@@ -109,13 +147,13 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
 
-        // Lock the current row
-        guessInputs[currentRow].setEnabled(false);
+        // Display the guess with proper Wordle coloring
         colorCodeGuess(guess, currentRow);
+        guessInput.setText("");
 
         if (guess.equals(targetWord.getWord())) {
             gameOver = true;
-            statusText.setText("🎉 Congratulations! You won!");
+            statusText.setText(R.string.congratulations_you_won);
             statusText.setTextColor(Color.GREEN);
             submitButton.setEnabled(false);
         } else {
@@ -131,53 +169,101 @@ public class MainActivity extends AppCompatActivity {
 
     private void colorCodeGuess(String guess, int row) {
         String target = targetWord.getWord();
-        EditText input = guessInputs[row];
+        LinearLayout guessRow = guessRows[row];
 
-        // Simple color coding:
-        // Green background if correct word
-        // Yellow background if letters are in target
-        // Red background if wrong
-        if (guess.equals(target)) {
-            input.setBackgroundColor(Color.GREEN);
-        } else {
-            boolean hasCommonLetters = false;
-            for (char c : guess.toCharArray()) {
-                if (target.indexOf(c) != -1) {
-                    hasCommonLetters = true;
+        // track which letters in target have been used (for yellow logic)
+        boolean[] targetUsed = new boolean[5];
+        boolean[] guessProcessed = new boolean[5];
+
+        // first pass: Mark all green (correct position) letters
+        for (int i = 0; i < 5; i++) {
+            TextView letterBox = (TextView) guessRow.getChildAt(i);
+            letterBox.setText(String.valueOf(guess.charAt(i)).toUpperCase());
+
+            if (guess.charAt(i) == target.charAt(i)) {
+                setLetterBoxColor(letterBox, Color.parseColor("#6AAA64")); // Green
+                targetUsed[i] = true;
+                guessProcessed[i] = true;
+            }
+        }
+
+        // second pass: Mark yellow (wrong position) and gray letters
+        for (int i = 0; i < 5; i++) {
+            if (guessProcessed[i]) continue; // skip already green letters
+
+            TextView letterBox = (TextView) guessRow.getChildAt(i);
+            char guessChar = guess.charAt(i);
+            boolean foundInTarget = false;
+
+            // check if this letter exists elsewhere in target (and hasn't been used)
+            for (int j = 0; j < 5; j++) {
+                if (!targetUsed[j] && target.charAt(j) == guessChar) {
+                    setLetterBoxColor(letterBox, Color.parseColor("#C9B458")); // Yellow
+                    targetUsed[j] = true;
+                    foundInTarget = true;
                     break;
                 }
             }
-            input.setBackgroundColor(hasCommonLetters ? Color.YELLOW : Color.RED);
+
+            // if not found anywhere, mark as gray
+            if (!foundInTarget) {
+                setLetterBoxColor(letterBox, Color.parseColor("#787C7E")); // Gray
+                letterBox.setTextColor(Color.WHITE);
+            }
+        }
+    }
+
+    private void setLetterBoxColor(TextView letterBox, int color) {
+        GradientDrawable background = new GradientDrawable();
+        background.setColor(color);
+        background.setStroke(dpToPx(2), color);
+        letterBox.setBackground(background);
+
+        // Green and yellow have white text
+        if (color != Color.parseColor("#787C7E")) {
+            letterBox.setTextColor(Color.WHITE);
         }
     }
 
     private void restartGame() {
-        // Reset all rows
-        for (int i = 0; i < 6; i++) {
-            guessInputs[i].setText("");
-            guessInputs[i].setEnabled(true);
-            guessInputs[i].setBackgroundColor(Color.WHITE);
+        for (LinearLayout row : guessRows) {
+            for (int i = 0; i < 5; i++) {
+                TextView letterBox = (TextView) row.getChildAt(i);
+                letterBox.setText("");
+                GradientDrawable border = new GradientDrawable();
+                border.setColor(Color.WHITE);
+                border.setStroke(dpToPx(2), Color.LTGRAY);
+                letterBox.setBackground(border);
+                letterBox.setTextColor(Color.BLACK);
+            }
         }
 
+        guessInput.setText("");
         currentRow = 0;
         gameOver = false;
         statusText.setTextColor(Color.BLACK);
 
-        // Get a new random word
         startNewGame();
     }
 
     private void clearCurrentGame() {
-        // Clear all previous guesses but keep the same target word
-        for (int i = 0; i < 6; i++) {
-            guessInputs[i].setText("");
-            guessInputs[i].setEnabled(true);
-            guessInputs[i].setBackgroundColor(Color.WHITE);
+        // clear all previous guesses but keep the same target word
+        for (LinearLayout row : guessRows) {
+            for (int i = 0; i < 5; i++) {
+                TextView letterBox = (TextView) row.getChildAt(i);
+                letterBox.setText("");
+                GradientDrawable border = new GradientDrawable();
+                border.setColor(Color.WHITE);
+                border.setStroke(dpToPx(2), Color.LTGRAY);
+                letterBox.setBackground(border);
+                letterBox.setTextColor(Color.BLACK);
+            }
         }
 
+        guessInput.setText("");
         currentRow = 0;
         gameOver = false;
-        statusText.setText("Guess the 5-letter word!");
+        statusText.setText(R.string.guess_the_5_letter_word);
         statusText.setTextColor(Color.BLACK);
         submitButton.setEnabled(true);
     }

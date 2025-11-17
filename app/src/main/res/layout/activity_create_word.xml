@@ -9,7 +9,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Add a New Word"
+        android:text="@string/add_a_new_word"
         android:textSize="28sp"
         android:textStyle="bold"
         android:layout_marginBottom="32dp"/>
@@ -18,7 +18,7 @@
         android:id="@+id/wordLabel"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Enter a 5-letter word:"
+        android:text="@string/enter_a_5_letter_word"
         android:textSize="18sp"
         android:textColor="@android:color/black"
         android:layout_marginBottom="16dp"/>
@@ -27,7 +27,7 @@
         android:id="@+id/wordInput"
         android:layout_width="match_parent"
         android:layout_height="60dp"
-        android:hint="Enter word"
+        android:hint="@string/enter_word"
         android:textSize="20sp"
         android:maxLength="5"
         android:inputType="text"
@@ -38,7 +38,7 @@
         android:id="@+id/addButton"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Add"
+        android:text="@string/add"
         android:textSize="18sp"
         android:layout_marginBottom="8dp"/>
 
@@ -46,7 +46,7 @@
         android:id="@+id/cancelButton"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Cancel"
+        android:text="@string/cancel"
         android:textSize="18sp"/>
 
 </LinearLayout>

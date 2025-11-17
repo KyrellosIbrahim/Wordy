@@ -1,135 +1,129 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="16dp"
-    android:gravity="center_horizontal">
+    android:fillViewport="true">
 
-    <TextView
-        android:id="@+id/statusText"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Guess the 5-letter word!"
-        android:textSize="24sp"
-        android:textStyle="bold"
-        android:layout_marginBottom="24dp"
-        android:textAlignment="center"/>
-
-    <!-- Six rows for guesses -->
-    <EditText
-        android:id="@+id/guessRow1"
-        android:layout_width="match_parent"
-        android:layout_height="60dp"
-        android:hint="Guess 1"
-        android:textSize="20sp"
-        android:maxLength="5"
-        android:inputType="text"
-        android:textAlignment="center"
-        android:layout_marginBottom="8dp"
-        android:background="@android:drawable/edit_text"/>
-
-    <EditText
-        android:id="@+id/guessRow2"
-        android:layout_width="match_parent"
-        android:layout_height="60dp"
-        android:hint="Guess 2"
-        android:textSize="20sp"
-        android:maxLength="5"
-        android:inputType="text"
-        android:textAlignment="center"
-        android:layout_marginBottom="8dp"
-        android:background="@android:drawable/edit_text"/>
-
-    <EditText
-        android:id="@+id/guessRow3"
-        android:layout_width="match_parent"
-        android:layout_height="60dp"
-        android:hint="Guess 3"
-        android:textSize="20sp"
-        android:maxLength="5"
-        android:inputType="text"
-        android:textAlignment="center"
-        android:layout_marginBottom="8dp"
-        android:background="@android:drawable/edit_text"/>
-
-    <EditText
-        android:id="@+id/guessRow4"
-        android:layout_width="match_parent"
-        android:layout_height="60dp"
-        android:hint="Guess 4"
-        android:textSize="20sp"
-        android:maxLength="5"
-        android:inputType="text"
-        android:textAlignment="center"
-        android:layout_marginBottom="8dp"
-        android:background="@android:drawable/edit_text"/>
-
-    <EditText
-        android:id="@+id/guessRow5"
-        android:layout_width="match_parent"
-        android:layout_height="60dp"
-        android:hint="Guess 5"
-        android:textSize="20sp"
-        android:maxLength="5"
-        android:inputType="text"
-        android:textAlignment="center"
-        android:layout_marginBottom="8dp"
-        android:background="@android:drawable/edit_text"/>
-
-    <EditText
-        android:id="@+id/guessRow6"
-        android:layout_width="match_parent"
-        android:layout_height="60dp"
-        android:hint="Guess 6"
-        android:textSize="20sp"
-        android:maxLength="5"
-        android:inputType="text"
-        android:textAlignment="center"
-        android:layout_marginBottom="24dp"
-        android:background="@android:drawable/edit_text"/>
-
-    <!-- Button controls -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:padding="16dp"
+        android:gravity="center_horizontal">
 
-        <Button
-            android:id="@+id/addWordButton"
-            android:layout_width="match_parent"
+        <TextView
+            android:id="@+id/statusText"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Add Word"
-            android:layout_marginBottom="8dp"/>
+            android:text="@string/guess_the_5_letter_word"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="24dp"
+            android:textAlignment="center"/>
 
-        <Button
-            android:id="@+id/submitButton"
-            android:layout_width="match_parent"
+        <LinearLayout
+            android:id="@+id/guessRow1"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Submit"
-            android:layout_marginBottom="8dp"/>
+            android:orientation="horizontal"
+            android:layout_marginBottom="8dp"
+            android:gravity="center"/>
 
+        <LinearLayout
+            android:id="@+id/guessRow2"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="8dp"
+            android:gravity="center"/>
+
+        <LinearLayout
+            android:id="@+id/guessRow3"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="8dp"
+            android:gravity="center"/>
+
+        <LinearLayout
+            android:id="@+id/guessRow4"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="8dp"
+            android:gravity="center"/>
+
+        <LinearLayout
+            android:id="@+id/guessRow5"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="8dp"
+            android:gravity="center"/>
+
+        <LinearLayout
+            android:id="@+id/guessRow6"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="24dp"
+            android:gravity="center"/>
+
+        <!-- Input field -->
+        <EditText
+            android:id="@+id/guessInput"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:hint="@string/guess_the_5_letter_word"
+            android:textSize="20sp"
+            android:maxLength="5"
+            android:inputType="text"
+            android:textAlignment="center"
+            android:layout_marginBottom="16dp"
+            android:textAllCaps="true"/>
+
+        <!-- Button controls -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal">
+            android:orientation="vertical">
 
             <Button
-                android:id="@+id/clearButton"
-                android:layout_width="0dp"
+                android:id="@+id/addWordButton"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Clear"
-                android:layout_marginEnd="4dp"/>
+                android:text="@string/add_word"
+                android:layout_marginBottom="8dp"/>
 
             <Button
-                android:id="@+id/restartButton"
-                android:layout_width="0dp"
+                android:id="@+id/submitButton"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Restart"
-                android:layout_marginStart="4dp"/>
+                android:text="@string/submit"
+                android:layout_marginBottom="8dp"/>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/clearButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/clear"
+                    android:layout_marginEnd="4dp"/>
+
+                <Button
+                    android:id="@+id/restartButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/restart"
+                    android:layout_marginStart="4dp"/>
+            </LinearLayout>
         </LinearLayout>
-    </LinearLayout>
 
-</LinearLayout>
+    </LinearLayout>
+</ScrollView>

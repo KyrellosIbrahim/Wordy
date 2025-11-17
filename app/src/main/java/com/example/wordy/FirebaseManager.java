@@ -29,7 +29,6 @@ public class FirebaseManager {
     }
 
     public void addWord(String wordText, OnWordAddedListener listener) {
-        // Validation checks
         if (wordText == null || wordText.trim().isEmpty()) {
             listener.onError("Word cannot be empty");
             return;
@@ -45,7 +44,7 @@ public class FirebaseManager {
             return;
         }
 
-        // Check for duplicate (case insensitive)
+        // check for duplicate (case insensitive)
         String lowerWord = wordText.toLowerCase();
         for (Word existingWord : wordList) {
             if (existingWord.getWord().equalsIgnoreCase(lowerWord)) {
@@ -54,7 +53,7 @@ public class FirebaseManager {
             }
         }
 
-        // All checks passed, add to Firebase
+        // if all checks passed, add to Firebase
         String key = databaseReference.push().getKey();
         Word word = new Word(wordText);
         word.setId(key);
